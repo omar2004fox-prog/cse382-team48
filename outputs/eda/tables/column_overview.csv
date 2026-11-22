@@ -1,0 +1,32 @@
+column,schema_type,pandas_dtype,role,n_unique,n_missing,pct_missing,description
+IsCanceled,int,Int64,target,2,0,0.0000,"1 if the booking was canceled, else 0"
+LeadTime,int,Int64,numeric,453,0,0.0000,Days between booking date and arrival date
+ArrivalDateYear,int,Int64,numeric,3,0,0.0000,Year of arrival
+ArrivalDateMonth,categorical,category,categorical,12,0,0.0000,Month of arrival (January..December)
+ArrivalDateWeekNumber,int,Int64,numeric,53,0,0.0000,ISO week number of arrival
+ArrivalDateDayOfMonth,int,Int64,numeric,31,0,0.0000,Day of month of arrival
+StaysInWeekendNights,int,Int64,numeric,14,0,0.0000,Weekend nights (Sat/Sun) booked
+StaysInWeekNights,int,Int64,numeric,29,0,0.0000,Week nights (Mon-Fri) booked
+Adults,int,Int64,numeric,5,0,0.0000,Number of adults
+Children,int,Int64,numeric,4,4,0.0050,Number of children
+Babies,int,Int64,numeric,5,0,0.0000,Number of babies
+Meal,categorical,category,categorical,4,0,0.0000,"Meal package (BB, HB, FB, SC/Undefined)"
+Country,categorical,category,categorical,166,24,0.0303,Country of origin (ISO 3166-1 alpha-3)
+MarketSegment,categorical,category,categorical,8,0,0.0000,Market segment designation
+DistributionChannel,categorical,category,categorical,5,0,0.0000,Booking distribution channel
+IsRepeatedGuest,int,Int64,categorical,2,0,0.0000,"1 if the guest has stayed before, else 0"
+PreviousCancellations,int,Int64,numeric,10,0,0.0000,Previous bookings canceled by the customer
+PreviousBookingsNotCanceled,int,Int64,numeric,73,0,0.0000,Previous bookings not canceled
+ReservedRoomType,categorical,category,categorical,8,0,0.0000,Room type code reserved
+AssignedRoomType,categorical,category,outcome,9,0,0.0000,Room type actually assigned (set at check-in)
+BookingChanges,int,Int64,numeric,21,0,0.0000,Changes made to the booking until check-in/cancellation
+DepositType,categorical,category,categorical,3,0,0.0000,No Deposit / Non Refund / Refundable
+Agent,categorical,string,id,223,8131,10.2496,ID of the travel agency that made the booking
+Company,categorical,string,id,207,75641,95.3498,ID of the company that made/pays the booking
+DaysInWaitingList,int,Int64,numeric,115,0,0.0000,Days on the waiting list before confirmation
+CustomerType,categorical,category,categorical,4,0,0.0000,Contract / Group / Transient / Transient-Party
+ADR,float,float64,target,5405,0,0.0000,Average Daily Rate (EUR)
+RequiredCarParkingSpaces,int,Int64,numeric,4,0,0.0000,Car parking spaces requested
+TotalOfSpecialRequests,int,Int64,numeric,6,0,0.0000,Number of special requests
+ReservationStatus,categorical,category,outcome,3,0,0.0000,Canceled / Check-Out / No-Show
+ReservationStatusDate,date,datetime64[us],outcome,864,0,0.0000,Date the last status was set

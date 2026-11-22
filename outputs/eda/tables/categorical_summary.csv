@@ -1,0 +1,14 @@
+column,role,n_unique,n_missing,top_level,top_pct,n_rare_levels,pct_rows_in_rare_levels,rare_levels
+ArrivalDateMonth,categorical,12,0,August,11.3236,0,0.0000,
+Meal,categorical,4,0,BB,78.5390,1,0.0555,FB (44)
+Country,categorical,166,24,PRT,39.0268,152,11.2278,SWE (720); ISR (641); POL (586); CN (569); NOR (484); RUS (443); DNK (370); AUS (339); AGO (338); ROU (323); FIN (296); TUR (225); LUX (207); JPN (188); MAR (184); HUN (183); ARG (157); CZE (144); KOR (124); GRC (118); IND (115); SRB (94); DZA (91); HRV (89); MEX (79) ...
+MarketSegment,categorical,8,0,Online TA,48.8441,3,0.9845,Complementary (542); Aviation (237); Undefined (2)
+DistributionChannel,categorical,5,0,TA/TO,86.9091,2,0.2483,GDS (193); Undefined (4)
+ReservedRoomType,categorical,8,0,A,78.9046,3,0.6404,G (484); C (14); P (10)
+AssignedRoomType,outcome,9,0,A,71.8606,4,1.4496,G (700); K (279); C (161); P (10)
+DepositType,categorical,3,0,No Deposit,83.7539,1,0.0252,Refundable (20)
+Agent,id,223,8131,9,40.2811,212,18.7432,229 (786); 83 (696); 29 (679); 12 (578); 85 (554); 20 (540); 30 (484); 27 (450); 22 (382); 56 (375); 86 (338); 58 (335); 119 (304); 26 (295); 34 (293); 44 (292); 11 (290); 138 (287); 10 (247); 236 (247); 171 (244); 16 (242); 17 (241); 42 (211); 191 (198) ...
+Company,id,207,75641,40,1.1648,206,3.4854,67 (267); 45 (250); 153 (215); 219 (141); 233 (114); 174 (113); 51 (86); 242 (61); 348 (59); 38 (51); 91 (48); 280 (48); 197 (47); 68 (46); 218 (42); 169 (39); 202 (38); 148 (33); 238 (33); 62 (32); 385 (30); 365 (28); 72 (27); 221 (27); 46 (26) ...
+CustomerType,categorical,4,0,Transient,74.8821,1,0.3693,Group (293)
+ReservationStatus,outcome,3,0,Check-Out,58.2730,0,0.0000,
+IsRepeatedGuest,categorical,2,0,0,97.4385,0,0.0000,

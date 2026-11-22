@@ -1,0 +1,16 @@
+evidence,group,n,cancel_rate,note
+ReservationStatus,Check-Out,46228,0.0000,"perfectly separates IsCanceled -> outcome, not a feature"
+ReservationStatus,Canceled,32186,1.0000,"perfectly separates IsCanceled -> outcome, not a feature"
+ReservationStatus,No-Show,916,1.0000,"perfectly separates IsCanceled -> outcome, not a feature"
+ReservationStatusDate - arrival,status date before arrival (< 0 days),31631,1.0000,only cancellations get a status before arrival
+ReservationStatusDate - arrival,status date on/after arrival (>= 0 days),47699,0.0308,
+ReservationStatusDate - arrival,Check-Out and status date = arrival + nights,46222,0.0000,status date is the check-out date -> known only after stay
+AssignedRoomType,assigned == reserved,72138,0.4531,
+AssignedRoomType,assigned != reserved,7192,0.0581,"room changes happen at check-in, so they almost never occur for cancellations"
+BookingChanges,0,69062,0.4550,value is updated until check-in/cancellation -> may leak
+BookingChanges,1,7232,0.1374,value is updated until check-in/cancellation -> may leak
+BookingChanges,2,2244,0.2366,value is updated until check-in/cancellation -> may leak
+BookingChanges,3+,792,0.1944,value is updated until check-in/cancellation -> may leak
+DepositType,No Deposit,66442,0.3047,Non Refund cancel rate is suspiciously high - check timing / data quality
+DepositType,Non Refund,12868,0.9981,Non Refund cancel rate is suspiciously high - check timing / data quality
+DepositType,Refundable,20,0.7000,Non Refund cancel rate is suspiciously high - check timing / data quality
