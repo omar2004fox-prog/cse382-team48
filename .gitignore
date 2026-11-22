@@ -1,0 +1,12 @@
+# Python
+__pycache__/
+*.py[cod]
+
+# Virtual environment
+.venv/
+
+# Raw data (downloaded automatically by main.py)
+data/raw/*.csv
+
+# Saved models / pipelines
+artifacts/
