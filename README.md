@@ -8,13 +8,13 @@ Repo: https://github.com/omar2004fox-prog/cse382-team49
 
 ## Team
 
-| Name | Part |
-|---|---|
-| Omar Khaled | Data Understanding & EDA |
-| Abdallah Tamer | Preprocessing, Features & Leakage |
-| Karim Magdy | Regression Baseline |
-| Ahmed Ahmed Reda | Classification Baseline |
-| Mohanned Ahmed | Clustering Baseline |
+| Name | GitHub | Part | Status |
+|---|---|---|---|
+| Omar Khaled | omar2004fox-prog | Data Understanding & EDA | Completed |
+| Abdallah Tamer | abdallahtamer1-blip | Preprocessing, Features & Leakage | Completed |
+| Karim Magdy | karimmagdykimo-99 | Regression Baseline | Next |
+| Ahmed Ahmed Reda | shorbagy22 | Classification Baseline | Next |
+| Mohaned Ahmed | mohanedtyseer05-glitch | Clustering Baseline | Next |
 
 ## How to run
 
@@ -28,29 +28,41 @@ pip install -r requirements.txt
 
 On Mac or Linux use `source .venv/bin/activate` instead of the second line.
 
-Run the data analysis:
+Run the data analysis (EDA):
 
 ```
 python main.py analyze
 ```
 
-This downloads H2.csv into data/raw if it is not there, checks it, and saves the
-plots and tables in outputs/eda.
+This downloads H2.csv into `data/raw` if it is not there, checks it, and saves the
+plots and tables in `outputs/eda`.
 
-Run the tests:
+Run preprocessing, feature engineering, and pipeline fitting:
 
 ```
-python -m pytest tests -q
+python main.py preprocess --task all
+```
+
+This cleans the dataset, derives justified features, isolates an untouched 20% test set (stratified for classification), fits the scikit-learn preprocessing pipelines strictly on training data, and serializes reusable artifacts to `artifacts/`.
+
+Run the unit test suite:
+
+```
+python -m pytest tests -v
 ```
 
 ## Folders
 
-- `src/data` - loading and checking the dataset
-- `src/eda` - exploratory analysis
-- `src/preprocessing`, `src/features` - preprocessing and feature selection
-- `src/regression` - ADR prediction
-- `src/classification` - cancellation prediction
-- `src/clustering` - clustering
-- `reports` - report sections
+- `src/data` - loading, schema, and train/test splitting (`split.py`)
+- `src/eda` - exploratory data analysis
+- `src/preprocessing` - data cleaning rules (`cleaning.py`) and scikit-learn transformers (`pipeline.py`)
+- `src/features` - derived feature engineering (`engineering.py`) and task-specific feature sets (`feature_sets.py`)
+- `src/regression` - ADR prediction baseline
+- `src/classification` - cancellation prediction baseline
+- `src/clustering` - customer segmentation baseline
+- `reports` - report sections:
+  - `01_data_understanding_eda.md`
+  - `02_preprocessing_features_leakage.md`
 - `outputs` - generated plots and tables
-- `tests` - tests
+- `artifacts` - serialized preprocessing pipeline artifacts
+- `tests` - test suite for cleaning, features, pipelines, and splitting
