@@ -1,3 +1,3 @@
 model,split,silhouette,davies_bouldin,inertia
-KMeans baseline (k=5),train,0.178,1.3445,210541.8664
-KMeans baseline (k=5),test,0.1779,1.3354,
+KMeans baseline (k=8),train,0.1606,1.4428,168349.548
+KMeans baseline (k=8),test,0.1633,1.4244,
