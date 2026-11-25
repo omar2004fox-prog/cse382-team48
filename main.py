@@ -5,6 +5,7 @@ Usage:
     python main.py analyze --out-dir some/dir    # custom output folder
     python main.py preprocess --task all         # clean, engineer features, split & save pipelines
     python main.py preprocess --task regression  # task-specific preprocessing
+    python main.py cluster --algorithm kmeans    # K-Means clustering baseline
 """
 
 from __future__ import annotations
@@ -13,6 +14,7 @@ import argparse
 import sys
 from pathlib import Path
 
+from src.clustering import kmeans_baseline
 from src.data import loader
 from src.data.split import split_data
 from src.eda.eda import run_eda
@@ -87,6 +89,14 @@ def cmd_preprocess(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_cluster(args: argparse.Namespace) -> int:
+    df = loader.load(args.data)
+    # only K-Means for Milestone 1, more algorithms come in Milestone 2
+    if args.algorithm == "kmeans":
+        kmeans_baseline.run(df, k=args.k, out_dir=args.out_dir, artifact_dir=args.artifact_dir)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="CSE382 City Hotel (H2) project")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -143,6 +153,20 @@ def build_parser() -> argparse.ArgumentParser:
         help="random seed for reproducible splitting (default 42)",
     )
     p_pre.set_defaults(func=cmd_preprocess)
+
+    # cluster
+    p_clu = sub.add_parser("cluster", help="run the clustering baseline")
+    p_clu.add_argument("--algorithm", choices=["kmeans"], default="kmeans")
+    p_clu.add_argument("--k", type=int, default=8, help="number of clusters (default 8)")
+    p_clu.add_argument("--data", type=Path, default=loader.RAW_PATH, help="path to H2.csv")
+    p_clu.add_argument(
+        "--out-dir",
+        type=Path,
+        default=PROJECT_ROOT / "outputs" / "clustering",
+        help="where to write clustering tables and figures",
+    )
+    p_clu.add_argument("--artifact-dir", type=Path, default=ARTIFACTS_DIR)
+    p_clu.set_defaults(func=cmd_cluster)
 
     return parser
 
