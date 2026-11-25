@@ -13,8 +13,8 @@ Repo: https://github.com/omar2004fox-prog/cse382-team49
 | Omar Khaled | omar2004fox-prog | Data Understanding & EDA | Completed |
 | Abdallah Tamer | abdallahtamer1-blip | Preprocessing, Features & Leakage | Completed |
 | Karim Magdy | karimmagdykimo-99 | Regression Baseline | Next |
-| Ahmed Ahmed Reda | shorbagy22 | Classification Baseline | Next |
-| Mohaned Ahmed | mohanedtyseer05-glitch | Clustering Baseline | Next |
+| Ahmed Ahmed Reda | shorbagy22 | Clustering Baseline | Completed |
+| Mohaned Ahmed | mohanedtyseer05-glitch | Classification Baseline | Next |
 
 ## How to run
 
@@ -45,6 +45,16 @@ python main.py preprocess --task all
 
 This cleans the dataset, derives justified features, isolates an untouched 20% test set (stratified for classification), fits the scikit-learn preprocessing pipelines strictly on training data, and serializes reusable artifacts to `artifacts/`.
 
+Run the clustering baseline (K-Means):
+
+```
+python main.py cluster --algorithm kmeans
+```
+
+This fits K-Means (k=8) on the train split, tries k = 2..10, and saves the tables
+and plots in `outputs/clustering` and the fitted pipeline in `artifacts/`.
+Use `--k 5` (for example) to change the number of clusters.
+
 Run the unit test suite:
 
 ```
@@ -63,6 +73,7 @@ python -m pytest tests -v
 - `reports` - report sections:
   - `01_data_understanding_eda.md`
   - `02_preprocessing_features_leakage.md`
+  - `05_clustering_baseline.md`
 - `outputs` - generated plots and tables
 - `artifacts` - serialized preprocessing pipeline artifacts
 - `tests` - test suite for cleaning, features, pipelines, and splitting
