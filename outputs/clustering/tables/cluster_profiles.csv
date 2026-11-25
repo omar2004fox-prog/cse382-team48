@@ -1,0 +1,6 @@
+Cluster,Size,SizePct,LeadTime,TotalNights,TotalGuests,ADR,TotalOfSpecialRequests,IsRepeatedGuest,PreviousCancellations,CancelRate,TopMarketSegment,TopCustomerType,TopMeal
+0,20538,48.2,38.7,2.62,1.72,97.51,0.38,0.0,0.01,0.26,Online TA,Transient,BB
+1,11230,26.3,62.59,3.14,2.68,149.49,1.4,0.0,0.01,0.29,Online TA,Transient,BB
+2,1282,3.0,11.64,1.66,1.3,66.59,0.75,1.0,0.47,0.11,Corporate,Transient,BB
+3,9528,22.4,189.1,4.46,2.0,101.83,0.62,0.0,0.03,0.43,Online TA,Transient,BB
+4,41,0.1,32.49,2.1,1.56,71.83,0.71,0.95,9.73,0.2,Online TA,Transient,BB
