@@ -12,7 +12,7 @@ Repo: https://github.com/omar2004fox-prog/cse382-team49
 |---|---|---|---|
 | Omar Khaled | omar2004fox-prog | Data Understanding & EDA | Completed |
 | Abdallah Tamer | abdallahtamer1-blip | Preprocessing, Features & Leakage | Completed |
-| Karim Magdy | karimmagdykimo-99 | Regression Baseline | Next |
+| Karim Magdy | karimmagdykimo-99 | Regression Baseline | Completed |
 | Ahmed Ahmed Reda | shorbagy22 | Clustering Baseline | Completed |
 | Mohaned Ahmed | mohanedtyseer05-glitch | Classification Baseline | Next |
 
@@ -55,6 +55,18 @@ This fits K-Means (k=8) on the train split, tries k = 2..10, and saves the table
 and plots in `outputs/clustering` and the fitted pipeline in `artifacts/`.
 Use `--k 5` (for example) to change the number of clusters.
 
+Run the regression baseline (Linear Regression, target ADR):
+
+```
+python main.py regress --model linear
+```
+
+This cleans the data like the `preprocess` step, runs 5-fold cross-validation on
+the train split for a mean predictor and for Linear Regression (untuned), and
+saves the tables and plots in `outputs/regression` and the fitted pipeline in
+`artifacts/`. The test split is **not** evaluated; add `--eval-test` only for the
+final evaluation.
+
 Run the unit test suite:
 
 ```
@@ -73,6 +85,7 @@ python -m pytest tests -v
 - `reports` - report sections:
   - `01_data_understanding_eda.md`
   - `02_preprocessing_features_leakage.md`
+  - `03_regression_baseline.md`
   - `05_clustering_baseline.md`
 - `outputs` - generated plots and tables
 - `artifacts` - serialized preprocessing pipeline artifacts
