@@ -6,6 +6,7 @@ Usage:
     python main.py preprocess --task all         # clean, engineer features, split & save pipelines
     python main.py preprocess --task regression  # task-specific preprocessing
     python main.py cluster --algorithm kmeans    # K-Means clustering baseline
+    python main.py regress --model linear        # Linear Regression baseline (ADR)
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ from src.eda.eda import run_eda
 from src.features.engineering import add_features
 from src.preprocessing.cleaning import clean_common, clean_for_regression
 from src.preprocessing.pipeline import get_pipeline_for_task, save_preprocessor
+from src.regression import linear_baseline
 
 PROJECT_ROOT = Path(__file__).resolve().parent
 ARTIFACTS_DIR = PROJECT_ROOT / "artifacts"
@@ -95,6 +97,19 @@ def cmd_cluster(args: argparse.Namespace) -> int:
     if args.algorithm == "kmeans":
         kmeans_baseline.run(df, k=args.k, out_dir=args.out_dir, artifact_dir=args.artifact_dir)
     return 0
+def cmd_regress(args: argparse.Namespace) -> int:
+    df = loader.load(args.data)
+    # only Linear Regression for Milestone 1, more models come in Milestone 2
+    if args.model == "linear":
+        linear_baseline.run(
+            df,
+            out_dir=args.out_dir,
+            artifact_dir=args.artifact_dir,
+            eval_test=args.eval_test,
+            test_size=args.test_size,
+            seed=args.seed,
+        )
+    return 0
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -168,6 +183,26 @@ def build_parser() -> argparse.ArgumentParser:
     p_clu.add_argument("--artifact-dir", type=Path, default=ARTIFACTS_DIR)
     p_clu.set_defaults(func=cmd_cluster)
 
+    # regress
+    p_reg = sub.add_parser("regress", help="run the ADR regression baseline")
+    p_reg.add_argument("--model", choices=["linear"], default="linear")
+    p_reg.add_argument("--data", type=Path, default=loader.RAW_PATH, help="path to H2.csv")
+    p_reg.add_argument(
+        "--out-dir",
+        type=Path,
+        default=PROJECT_ROOT / "outputs" / "regression",
+        help="where to write regression tables and figures",
+    )
+    p_reg.add_argument("--artifact-dir", type=Path, default=ARTIFACTS_DIR)
+    p_reg.add_argument("--test-size", type=float, default=0.20,
+                       help="fraction held out as test set (default 0.20, same as preprocess)")
+    p_reg.add_argument("--seed", type=int, default=42, help="random seed (default 42)")
+    p_reg.add_argument(
+        "--eval-test",
+        action="store_true",
+        help="score the untouched test split once (keep off until the final evaluation)",
+    )
+    p_reg.set_defaults(func=cmd_regress)
     return parser
 
 
