@@ -1,0 +1,11 @@
+model,fold,MAE,MSE,RMSE,R2,fit_seconds
+Mean predictor (reference),1,30.3952,1546.6147,39.327,-0.0,0.2668
+Mean predictor (reference),2,30.6375,1588.9882,39.8621,-0.0003,0.2439
+Mean predictor (reference),3,30.9076,1617.3722,40.2166,-0.0003,0.2369
+Mean predictor (reference),4,30.4528,1528.328,39.0938,-0.0,0.2412
+Mean predictor (reference),5,30.4183,1511.0939,38.8728,-0.0014,0.2379
+Linear Regression (baseline),1,15.7224,487.1508,22.0715,0.685,0.3459
+Linear Regression (baseline),2,15.6716,494.5642,22.2388,0.6887,0.3515
+Linear Regression (baseline),3,15.9735,508.5919,22.552,0.6854,0.3389
+Linear Regression (baseline),4,15.8749,492.5856,22.1943,0.6777,0.3558
+Linear Regression (baseline),5,15.5687,473.5517,21.7612,0.6862,0.3997
