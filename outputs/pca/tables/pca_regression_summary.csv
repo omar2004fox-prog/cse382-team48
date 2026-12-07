@@ -1,0 +1,2 @@
+task,n_train_rows,n_raw_features,n_input_features,components_90,components_95,var_pc1,var_pc2,var_pc3,var_pc4,var_pc5,var_pc6,var_pc7,var_pc8,var_pc9,var_pc10,cum_var_pc10
+regression,41856,28,69,18,25,0.1514,0.1014,0.0908,0.0795,0.0576,0.0531,0.0504,0.0483,0.0439,0.0421,0.7186
