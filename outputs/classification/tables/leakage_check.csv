@@ -1,0 +1,4 @@
+feature_set,CV_Accuracy_mean,CV_Precision_mean,CV_Recall_mean,CV_F1_mean,CV_ROC-AUC_mean,CV_PR-AUC_mean,CV_Accuracy_std,CV_Precision_std,CV_Recall_std,CV_F1_std,CV_ROC-AUC_std,CV_PR-AUC_std
+team (used),0.7792,0.695,0.475,0.5643,0.7852,0.6483,0.0056,0.0158,0.0086,0.01,0.0038,0.0099
+without special requests,0.7337,0.66,0.238,0.3498,0.7457,0.5724,0.0037,0.0179,0.0092,0.0112,0.0014,0.006
+leaky,0.7838,0.6843,0.5235,0.5932,0.8362,0.6802,0.0034,0.0103,0.0068,0.0053,0.0032,0.0067
