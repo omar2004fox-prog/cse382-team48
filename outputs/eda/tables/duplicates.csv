@@ -1,9 +1,0 @@
-metric,value
-total_rows,79330.0000
-duplicate_rows_extra_copies,25902.0000
-pct_duplicate_rows,32.6510
-rows_involved_in_duplication,31748.0000
-unique_rows,53428.0000
-cancel_rate_all_rows,0.4173
-cancel_rate_duplicate_copies,0.6584
-cancel_rate_unique_rows,0.3004

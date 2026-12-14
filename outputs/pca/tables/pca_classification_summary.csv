@@ -1,2 +1,0 @@
-task,n_train_rows,n_raw_features,n_input_features,components_90,components_95,var_pc1,var_pc2,var_pc3,var_pc4,var_pc5,var_pc6,var_pc7,var_pc8,var_pc9,var_pc10,cum_var_pc10
-classification,42619,29,69,19,26,0.1535,0.1016,0.0862,0.0763,0.0545,0.0521,0.0481,0.0472,0.0422,0.0404,0.702
