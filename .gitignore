@@ -1,12 +1,10 @@
-# Python
-__pycache__/
-*.py[cod]
-
-# Virtual environment
+# Made by the step scripts: rebuild them with python run_all.py
 .venv/
-
-# Raw data (downloaded automatically by main.py)
+models/
+data/raw/H2.csv
 data/raw/*.csv
-
-# Saved models / pipelines
-artifacts/
+data/train.csv
+data/test.csv
+run_all_log.txt
+__pycache__/
+.pytest_cache/
