@@ -1,0 +1,33 @@
+# All settings of the project in one place.
+# Every script reads this file with load_config() from helpers.py.
+
+# Same seed for every random step (splits, CV folds, models, samples)
+random_state: 42
+
+# Where the raw data comes from and where the train/test tables are written
+# (all paths are relative to the new_version folder)
+raw_data_path: data/raw/H2.csv
+raw_data_url: https://raw.githubusercontent.com/afaq-ahmad/Hotel-booking-demand-Case-Study/master/H2.csv
+train_path: data/train.csv
+test_path: data/test.csv
+# (models are saved in models/ and results in outputs/)
+
+# Share of the rows that go to the final test set (grouped split)
+test_size: 0.2
+
+# Number of cross-validation folds (grouped, on the training data only)
+cv_folds: 3
+
+# Cancellation threshold: written by step4_classification.py
+# (best out-of-fold F1 on the training data). Do not edit by hand.
+threshold: 0.5
+
+# Clustering: a k is allowed only if its smallest cluster has at least this share of rows
+cluster_floor: 0.02
+
+# Clustering: rows used for the silhouette score and for agglomerative clustering
+silhouette_sample: 10000
+agglomerative_sample: 5000
+
+# PCA: keep the smallest number of components that explains this much variance
+pca_variance: 0.95
