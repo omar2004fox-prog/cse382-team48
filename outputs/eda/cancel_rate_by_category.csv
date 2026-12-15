@@ -1,0 +1,12 @@
+column,value,cancel_rate
+DepositType,No Deposit,0.3047
+DepositType,Refundable,0.7
+DepositType,Non Refund,0.9981
+MarketSegment,Complementary,0.1181
+MarketSegment,Direct,0.1733
+MarketSegment,Corporate,0.2147
+MarketSegment,Aviation,0.2194
+MarketSegment,Online TA,0.374
+MarketSegment,Offline TA/TO,0.4283
+MarketSegment,Groups,0.6886
+MarketSegment,Undefined,1.0
