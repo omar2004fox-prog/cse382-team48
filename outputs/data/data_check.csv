@@ -1,0 +1,5 @@
+check,found,expected,passed
+rows,79330,79330,True
+columns,31,31,True
+first arrival year,2015,2015,True
+last arrival year,2017,2017,True
