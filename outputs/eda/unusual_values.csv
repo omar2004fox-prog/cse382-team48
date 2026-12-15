@@ -1,0 +1,10 @@
+what,value
+exact duplicate rows,25902.0
+share of exact duplicate rows,0.3265
+cancel rate of duplicate rows,0.6584
+cancel rate of all rows,0.4173
+ADR equal to 0,1208.0
+ADR above 1000,1.0
+highest ADR,5400.0
+bookings with zero guests,167.0
+bookings with zero nights,331.0
