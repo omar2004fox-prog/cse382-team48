@@ -1,0 +1,10 @@
+step,rows,cancel_rate
+raw H2.csv,79330,
+after removing exact duplicate rows,53428,
+after removing bookings with zero guests,53274,
+after removing rows with the same inputs and targets,49734,0.3136
+train,39827,0.3137
+test,9907,0.3135
+train rows used for ADR,39113,
+test rows used for ADR,9710,
+groups found in both train and test,0,
