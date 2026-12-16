@@ -103,7 +103,40 @@ Interpretation:
 
 ## 7. Task B: Classification (IsCanceled) and the decision threshold
 
-TODO
+`outputs/classification/comparison.csv`. 3-fold grouped CV on 39,827 training rows (cancel rate
+0.3137). Accuracy, precision, recall and F1 in this table use threshold 0.5. **ADR is not an
+input** (`selected_model.json`, list "features"; test `test_classifier_does_not_use_adr`).
+
+| Model | Config | PR-AUC | ROC-AUC | Accuracy | Precision | Recall | F1 | Fit s / fold |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| Prior predictor | reference | 0.3137 | 0.5000 | 0.6863 | 0.0000 | 0.0000 | 0.0000 | 0.16 |
+| Logistic Regression | baseline | 0.5729 ± 0.0006 | 0.7365 | 0.7218 | 0.6457 | 0.2505 | 0.3609 | 0.31 |
+| Logistic Regression | tuned | 0.5776 ± 0.0010 | 0.7394 | 0.6552 | 0.4691 | 0.7543 | 0.5785 | 0.44 |
+| Random Forest | baseline | 0.5864 ± 0.0015 | 0.7449 | 0.7226 | 0.5761 | 0.4373 | 0.4972 | 0.40 |
+| Random Forest | tuned | 0.6281 ± 0.0041 | 0.7737 | 0.7372 | 0.6774 | 0.3095 | 0.4248 | 0.56 |
+| XGBoost | baseline | 0.6235 ± 0.0049 | 0.7700 | 0.7344 | 0.6243 | 0.3843 | 0.4757 | 0.26 |
+| **XGBoost** | **tuned** | **0.6289 ± 0.0027** | 0.7742 | 0.7370 | 0.6446 | 0.3599 | 0.4619 | 0.49 |
+
+Interpretation:
+- Every model beats the prior predictor (PR-AUC 0.57-0.63 against 0.31). The tree ensembles rank
+  cancellations better than logistic regression (ROC-AUC about 0.77 against 0.74).
+- Tuned XGBoost (0.6289) and tuned Random Forest (0.6281) are practically tied: the difference is
+  smaller than one fold's standard deviation. The rule (highest mean CV PR-AUC) picks XGBoost.
+- Tuned Logistic Regression chose `class_weight=balanced`, which moves its predictions toward
+  "canceled": recall rises from 0.2505 to 0.7543, accuracy falls. PR-AUC and ROC-AUC do not depend
+  on a threshold, which is why they are used to choose the model.
+- At the time of booking the task is hard: the columns that would make it easy (special requests,
+  status, assigned room) are only known later (Section 11).
+
+**Decision threshold** (`outputs/classification/threshold_search.csv`, `threshold_search.png`,
+`oof_confusion_matrices.csv`, `oof_roc_pr.png`). `cross_val_predict` gives every training row a
+probability from a model that did not see that row (out-of-fold). Thresholds 0.10 to 0.90 in steps
+of 0.01 were tried; the best F1 for the canceled class is at **0.30** (F1 0.6049, precision 0.4962,
+recall 0.7747), against F1 0.4619 (precision 0.6446, recall 0.3599) at 0.5. The value is written
+to `config.yaml` (`threshold: 0.3`) and used and shown by the CLI and the app. The test set was
+not used. Out-of-fold confusion matrices [TN, FP, FN, TP]: threshold 0.5 → 24,856 / 2,479 / 7,996 /
+4,496; threshold 0.30 → 17,508 / 9,827 / 2,814 / 9,678. F1 weighs a missed cancellation and a false
+alarm equally; with real costs a different threshold could be better.
 
 ## 8. PCA and LDA
 
@@ -123,7 +156,53 @@ TODO
 
 ## 11. Leakage audit
 
-TODO
+### 11.1 Rule
+
+A column is an input only if its value is **known and fixed at the time of booking**. Everything
+learned from data (median, scaling, one-hot categories, PCA, LDA, model parameters, threshold) is
+learned **only from training rows**, and inside CV only from the training folds.
+
+### 11.2 Column-by-column decisions
+
+| Column | Reg. | Clf. | Clust. | Reason |
+|---|:-:|:-:|:-:|---|
+| `ReservationStatus` | ✗ | ✗ | ✗ | **Direct target leakage:** Canceled / No-Show always means IsCanceled = 1 (`leakage_reservation_status.csv`) |
+| `ReservationStatusDate` | ✗ | ✗ | ✗ | the date of the final status: for a cancellation it is the cancellation date, otherwise the check-out date. It is set after the outcome |
+| `AssignedRoomType` | ✗ | ✗ | ✗ | set at **check-in**; a canceled booking is never assigned a room |
+| `BookingChanges` | ✗ | ✗ | ✗ | counter that grows until check-in or cancellation; an early cancellation has less time to collect changes |
+| `RequiredCarParkingSpaces` | ✗ | ✗ | ✗ | mostly recorded on arrival; canceled bookings almost never have one |
+| `TotalOfSpecialRequests` | ✗ | ✗ | ✗ | requests can be added **after** booking, and guests who will cancel have less time to add them, so the count indirectly says "this guest will arrive" |
+| `Country` | ✗ | ✗ | ✗ | often captured or corrected at check-in (document check) |
+| `ArrivalDateYear` | ✗ | ✗ | ✗ | not leakage, but a calendar year cannot generalise to future years |
+| `Company` (ID) | only `HasCompany` | only `HasCompany` | ✗ | 207 sparse codes; whether there is a company is known at booking |
+| `Agent` (ID) | ✓ | ✓ | ✗ | known at booking; rare agents grouped; meaningless as a distance |
+| `DepositType` | ✓ | ✓ | ✗ | agreed at booking. "Non Refund" is canceled with rate 0.9981 (`cancel_rate_by_category.csv`), a quirk of this dataset (group blocks), not leakage |
+| `ADR` | **target** | ✗ | ✓ | the classifier does not use it: in the app only a *predicted* ADR would be available, so training and prediction would differ. In clustering it is the agreed price level |
+| `IsCanceled` | ✗ | **target** | ✗ | never an input elsewhere; **not used anywhere in clustering** |
+| `DaysInWaitingList` | ✓ | ✓ | ✗ | known when the booking is confirmed |
+| LeadTime, arrival month / week / day, nights, guests, Meal, MarketSegment, DistributionChannel, ReservedRoomType, CustomerType, IsRepeatedGuest, PreviousCancellations, PreviousBookingsNotCanceled | ✓ | ✓ | partly | part of the booking request or of the customer's history *before* this booking |
+
+### 11.3 Indirect leakage risks and how they are handled
+
+| Risk | Task | Handling |
+|---|---|---|
+| Copies of the same booking in train and test | all | exact duplicates and input+target duplicates removed; grouped split and grouped CV; 0 groups on both sides (`row_counts.csv`) |
+| Preprocessing fitted on all data | all | imputer, scaler, encoder, PCA and LDA are pipeline steps; refit in every CV fold; final fit on train only |
+| Choosing anything with the test set | supervised | models, settings and threshold are chosen in steps 3-4 from training data; step 8 only measures and refuses a second run |
+| Threshold chosen on the same rows it is scored on | classification | out-of-fold probabilities (`cross_val_predict`), so each row is scored by a model that did not see it |
+| Supervised projection (LDA) leaking labels | classification | LDA is inside the pipeline, fitted on the training folds only |
+| Cleaning rules that use statistics | all | every row filter is row-level (duplicates, zero guests, ADR range, nights) |
+| Outcome-dependent clusters | clustering | no outcome or post-booking columns; k chosen by silhouette / Davies-Bouldin; profiles do not show cancellation |
+| Target used as a feature | regression | ADR is never an input of the ADR model; the ADR row filter only removes invalid prices and is applied to train and test alike |
+| Different inputs in training and in the app | classification | the classifier does not use ADR, so the app gives it exactly the training columns |
+
+### 11.4 Separation of the stages
+
+`step1` (cleaning, groups, split; the test set is put aside) → `step2` (EDA, describes only) →
+`step3`/`step4` (pipelines `prep → model`, grouped CV and grid search on train, selection and
+threshold from CV, models saved) → `step5`/`step6` (clustering, PCA/LDA on train) → `step7`
+(time check on train) → `step8` (one test evaluation). The CLI and the app only load the saved
+pipelines.
 
 ## 12. Application and saved pipelines
 
