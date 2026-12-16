@@ -1,0 +1,8 @@
+model,config,pr_auc,pr_auc_std,roc_auc,roc_auc_std,accuracy,accuracy_std,precision,precision_std,recall,recall_std,f1,f1_std,fit_seconds_per_fold,search_seconds,best_params
+Prior predictor (reference),reference,0.3137,0.0008,0.5,0.0,0.6863,0.0008,0.0,0.0,0.0,0.0,0.0,0.0,0.13,,
+Logistic Regression,baseline,0.5729,0.0006,0.7365,0.0019,0.7218,0.0012,0.6457,0.0008,0.2505,0.0065,0.3609,0.0068,0.21,,
+Random Forest,baseline,0.5864,0.0015,0.7449,0.0016,0.7226,0.0029,0.5761,0.0075,0.4373,0.0022,0.4972,0.0042,0.35,,
+XGBoost,baseline,0.6235,0.0049,0.77,0.002,0.7344,0.0046,0.6243,0.009,0.3843,0.0101,0.4757,0.01,0.21,,
+Logistic Regression,tuned,0.5776,0.001,0.7394,0.001,0.6552,0.0025,0.4691,0.0026,0.7543,0.0029,0.5785,0.0027,0.29,7.2,"{'model__C': 10, 'model__class_weight': 'balanced'}"
+Random Forest,tuned,0.6281,0.0041,0.7737,0.0014,0.7372,0.0035,0.6774,0.0073,0.3095,0.0087,0.4248,0.0097,0.47,17.5,"{'model__class_weight': None, 'model__max_depth': 20, 'model__min_samples_leaf': 2}"
+XGBoost,tuned,0.6289,0.0027,0.7742,0.0023,0.737,0.0016,0.6446,0.0052,0.3599,0.0037,0.4619,0.0029,0.42,11.0,"{'model__learning_rate': 0.05, 'model__max_depth': 8, 'model__scale_pos_weight': 1}"
