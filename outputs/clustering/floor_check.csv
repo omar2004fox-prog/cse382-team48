@@ -1,0 +1,10 @@
+algorithm,floor,chosen_k,setting,silhouette
+K-Means,0.01,2,k-means++,0.2674
+K-Means,0.02,2,k-means++,0.2674
+K-Means,0.05,2,k-means++,0.2674
+GMM,0.01,2,full,0.443
+GMM,0.02,2,full,0.443
+GMM,0.05,2,full,0.443
+Agglomerative,0.01,2,ward,0.6135
+Agglomerative,0.02,2,ward,0.6135
+Agglomerative,0.05,none passes,,

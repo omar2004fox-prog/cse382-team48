@@ -1,0 +1,3 @@
+cluster,share,LeadTime,TotalNights,TotalGuests,ADR,PreviousCancellations,IsRepeatedGuest,most_common_MarketSegment,most_common_CustomerType,most_common_Meal
+0,0.969,78.28,3.25,2.08,117.14,0.0,0.02,Online TA,Transient,BB
+1,0.031,78.69,2.39,1.55,48.32,0.92,0.35,Corporate,Transient,BB

@@ -1,0 +1,7 @@
+algorithm,k,setting,silhouette,davies_bouldin,smallest_cluster_share
+K-Means,2,k-means++,0.2674,1.8943,0.2988
+K-Means,3,k-means++,0.2583,1.4941,0.0229
+GMM,2,full,0.443,2.0744,0.0768
+GMM,3,diag,0.3107,2.1873,0.02
+Agglomerative,2,ward,0.6135,1.384,0.0306
+Agglomerative,3,ward,0.2249,1.8339,0.0306
