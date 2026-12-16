@@ -1,0 +1,7 @@
+algorithm,config,setting,k,rows_used,silhouette,davies_bouldin,smallest_cluster_share
+K-Means,baseline,default (k=8),8,36517,0.1968,1.3909,0.0138
+GMM,baseline,"8 components, full",8,36517,0.0959,2.7306,0.0102
+Agglomerative,baseline,"default (ward, k=2)",2,5000,0.6135,1.384,0.0306
+K-Means,optimized,"k-means++, k=2",2,36517,0.2674,1.8943,0.2988
+GMM,optimized,"full, k=2",2,36517,0.443,2.0744,0.0768
+Agglomerative,optimized,"ward, k=2",2,5000,0.6135,1.384,0.0306
