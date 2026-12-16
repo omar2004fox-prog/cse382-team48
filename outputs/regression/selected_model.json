@@ -1,0 +1,9 @@
+{
+  "model": "XGBoost",
+  "config": "tuned",
+  "cv_rmse": 16.409,
+  "cv_mae": 10.1297,
+  "cv_r2": 0.8315,
+  "rule": "lowest mean CV RMSE",
+  "train_rows": 39113
+}

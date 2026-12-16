@@ -1,0 +1,8 @@
+model,config,rmse,rmse_std,mae,mae_std,mse,mse_std,r2,r2_std,fit_seconds_per_fold,search_seconds,best_params
+Mean predictor (reference),reference,39.9859,0.2044,30.9692,0.1297,1598.9146,16.3242,-0.0002,0.0002,0.17,,
+Linear Regression,baseline,22.044,0.1043,15.5933,0.0794,485.9496,4.5949,0.696,0.002,0.21,,
+Random Forest,baseline,18.2301,0.142,11.3468,0.0707,332.355,5.1704,0.7921,0.0019,1.69,,
+XGBoost,baseline,17.352,0.1863,11.3961,0.059,301.1279,6.4899,0.8116,0.0039,0.69,,
+Linear Regression,tuned,22.044,0.1047,15.5932,0.0795,485.9482,4.6137,0.696,0.002,0.18,3.4,{'model__alpha': 0.01}
+Random Forest,tuned,17.9294,0.1848,11.4211,0.0543,321.4991,6.6509,0.7989,0.0042,1.57,36.8,"{'model__max_depth': None, 'model__max_features': 0.5, 'model__min_samples_leaf': 2}"
+XGBoost,tuned,16.409,0.1406,10.1297,0.031,269.2757,4.6261,0.8315,0.0031,1.31,29.3,"{'model__learning_rate': 0.1, 'model__max_depth': 8, 'model__n_estimators': 600}"
