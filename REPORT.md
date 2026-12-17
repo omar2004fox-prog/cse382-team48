@@ -66,11 +66,65 @@ TODO
 
 ## 3. Cleaning, de-duplication and the grouped split
 
-TODO
+`python step1_prepare_data.py`, functions `clean_data`, `make_group_ids` (`helpers.py`) and
+`grouped_split` (step 1). Row counts: `outputs/data/row_counts.csv`.
+
+| Step | Rows | Cancel rate |
+|---|---:|---:|
+| raw H2.csv | 79,330 | |
+| after removing exact duplicate rows | 53,428 | |
+| after removing bookings with zero guests | 53,274 | |
+| after removing rows with the same inputs and targets | 49,734 | 0.3136 |
+| train | 39,827 | 0.3137 |
+| test | 9,907 | 0.3135 |
+| train rows used for ADR | 39,113 | |
+| test rows used for ADR | 9,710 | |
+| groups found in both train and test | **0** | |
+
+1. **Exact duplicates** are removed: H2 has no booking ID, and a copy in train and test would let
+   the model "remember" test answers.
+2. **Zero-guest bookings** are removed: they are not real bookings.
+3. **Rows that repeat the model inputs and both targets** are removed. Many rows differ only in
+   columns the models never see (for example ReservationStatusDate or Country); for the model
+   they are exact copies.
+4. **Groups.** Rows that still share all model inputs (with a different target) get the same group
+   number. The 80/20 split (`GroupShuffleSplit`, random_state 42) keeps every group on one side,
+   and so do the cross-validation folds (`GroupKFold`). Result: 0 groups on both sides.
+5. **ADR rows.** The regression uses only rows with 0 < ADR ≤ 1,000 and at least one night
+   (`regression_rows`): free rooms and the 5,400 typo are not prices. This row filter is applied
+   to train (step 3) and test (step 8) in the same way.
+
+One split serves all tasks. This is possible because the classifier and the regressor use exactly
+the same inputs (the classifier does not use ADR, Section 7).
+
+**Limitation:** without a booking ID, some removed rows may be real, separate bookings with
+identical details. All rates describe the de-duplicated data (cancel rate 0.3136).
 
 ## 4. Features and preprocessing
 
-TODO
+### 4.1 Inputs (`helpers.py`: `NUMERIC_FEATURES`, `CATEGORICAL_FEATURES`)
+
+| Task | Numeric | Text (categorical) | Columns after preprocessing |
+|---|---|---|---:|
+| Regression and classification (the same inputs) | LeadTime, ArrivalDateWeekNumber, ArrivalDateDayOfMonth, StaysInWeekendNights, StaysInWeekNights, Adults, Children, Babies, IsRepeatedGuest, PreviousCancellations, PreviousBookingsNotCanceled, DaysInWaitingList, TotalNights, TotalGuests, HasAgent, HasCompany, IsFamily, IsWeekendOnly (18) | ArrivalDateMonth, Meal, MarketSegment, DistributionChannel, ReservedRoomType, DepositType, Agent, CustomerType (8) | 67 (`outputs/pca_lda/chosen_k.json`) |
+| Clustering | LeadTime, TotalNights, TotalGuests, ADR, PreviousCancellations (log1p), IsRepeatedGuest (0/1) | MarketSegment, CustomerType, Meal | |
+
+**Engineered features** (`add_features`, row by row, known at booking): TotalNights, TotalGuests,
+HasAgent, HasCompany, IsFamily (children or babies), IsWeekendOnly. They use only values from the
+same row, so the same code computes them for a new booking in the CLI and the app.
+
+### 4.2 Preprocessing (`build_preprocessor`, always inside the model pipeline)
+
+- **Numbers:** missing → median of the training rows (only Children has 4 missing values), then
+  `StandardScaler` (needed by linear and logistic regression and by PCA).
+- **Text:** missing → "None" (for Agent this means "no agent"), then `OneHotEncoder` with
+  `min_frequency=0.01` and `handle_unknown="infrequent_if_exist"`: values in under 1% of training
+  rows share one "infrequent" column, and a value never seen in training also goes there.
+- **Clustering** (`build_cluster_preprocessor`): count columns → median → log1p → scale, so long
+  tails do not dominate the distances; IsRepeatedGuest stays 0/1; text columns as above.
+- Every model is `Pipeline([("prep", ...), ("model", ...)])` (PCA/LDA go in between). The
+  preprocessing is therefore **refit on the training part of every CV fold** and saved together
+  with the model.
 
 ## 5. Experimental protocol and hyperparameter tuning
 
@@ -140,7 +194,48 @@ alarm equally; with real costs a different threshold could be better.
 
 ## 8. PCA and LDA
 
-TODO
+`outputs/pca_lda/` (`chosen_k.json`, `explained_variance_*.csv/png`, `comparison.csv`). PCA and LDA
+are pipeline steps after the preprocessing, so they are fitted on the training folds only. The
+models use default settings (so the "original" rows equal the baselines in Sections 6 and 7).
+
+### 8.1 Explained variance and the number of components
+
+| | Regression rows | Classification rows |
+|---|---:|---:|
+| Columns entering PCA | 67 | 67 |
+| PC1 / PC2 variance | 0.1634 / 0.1102 | 0.1663 / 0.1104 |
+| First 10 components (cumulative) | 0.7411 | 0.7413 |
+| **k kept (smallest k with ≥ 95%)** | **24** (0.9515) | **24** (0.9505) |
+
+Rule: keep the smallest number of components that explains at least 95% of the variance
+(`explained_variance_regression.png`, `explained_variance_classification.png`).
+
+### 8.2 With and without PCA, and LDA (`comparison.csv`)
+
+| Task | Model | Features | Main CV score | Other | Fit s / fold |
+|---|---|---|---:|---|---:|
+| Regression | Linear Regression | original | RMSE **22.04** | R² 0.696 | 0.19 |
+| Regression | Linear Regression | PCA (24) | RMSE 29.57 | R² 0.4529 | 0.17 |
+| Regression | XGBoost | original | RMSE **17.35** | R² 0.8116 | 0.24 |
+| Regression | XGBoost | PCA (24) | RMSE 22.15 | R² 0.6932 | 0.28 |
+| Classification | Logistic Regression | original | PR-AUC **0.5729** | ROC-AUC 0.7365 | 0.30 |
+| Classification | Logistic Regression | PCA (24) | PR-AUC 0.5280 | ROC-AUC 0.7151 | 0.18 |
+| Classification | Logistic Regression | LDA (1) | PR-AUC 0.5665 | ROC-AUC 0.7295 | 0.26 |
+| Classification | XGBoost | original | PR-AUC **0.6235** | ROC-AUC 0.7700 | 0.25 |
+| Classification | XGBoost | PCA (24) | PR-AUC 0.5826 | ROC-AUC 0.7407 | 0.28 |
+| Classification | XGBoost | LDA (1) | PR-AUC 0.5566 | ROC-AUC 0.7231 | 0.30 |
+
+Interpretation:
+- **PCA lowers every score.** PCA keeps the directions with the most *variance*, not the directions
+  that predict ADR or cancellation. After scaling, each numeric column has variance 1 while a one-hot
+  column has at most 0.25, so the kept components mostly describe the numeric columns; rare but
+  useful categories (for example DepositType "Non Refund" or single agents) fall into the dropped 5%.
+  For XGBoost, PCA also mixes the columns, so a tree can no longer split on one meaningful column.
+- **LDA** keeps the single direction that best separates the two classes (it uses the labels, but
+  only on the training folds). For the linear Logistic Regression this loses little (0.5729 → 0.5665);
+  for XGBoost it removes the non-linear structure the trees use (0.6235 → 0.5566).
+- **Decision:** the deployed models use the original features. The fitted PCA and LDA pipelines are
+  saved anyway (`models/logistic_pca.joblib`, `models/logistic_lda.joblib`).
 
 ## 9. Task C: Clustering
 

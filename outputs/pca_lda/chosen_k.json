@@ -1,0 +1,12 @@
+{
+  "regression": {
+    "k": 24,
+    "columns_before_pca": 67,
+    "variance_kept": 0.9515
+  },
+  "classification": {
+    "k": 24,
+    "columns_before_pca": 67,
+    "variance_kept": 0.9505
+  }
+}
