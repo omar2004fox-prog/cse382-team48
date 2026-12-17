@@ -1,0 +1,11 @@
+task,model,features,rmse,rmse_std,mae,mae_std,r2,r2_std,fit_seconds_per_fold,pr_auc,pr_auc_std,roc_auc,roc_auc_std,f1,f1_std
+regression,Linear Regression,original,22.044,0.1043,15.5933,0.0794,0.696,0.002,0.16,,,,,,
+regression,Linear Regression,PCA,29.5704,0.1807,22.0799,0.0757,0.4529,0.0097,0.14,,,,,,
+regression,XGBoost,original,17.352,0.1863,11.3961,0.059,0.8116,0.0039,0.2,,,,,,
+regression,XGBoost,PCA,22.1454,0.1349,15.1604,0.0633,0.6932,0.0048,0.24,,,,,,
+classification,Logistic Regression,original,,,,,,,0.22,0.5729,0.0006,0.7365,0.0019,0.3609,0.0068
+classification,Logistic Regression,PCA,,,,,,,0.15,0.528,0.0043,0.7151,0.0017,0.3357,0.0034
+classification,Logistic Regression,LDA,,,,,,,0.22,0.5665,0.0013,0.7295,0.0015,0.3747,0.0042
+classification,XGBoost,original,,,,,,,0.21,0.6235,0.0049,0.77,0.002,0.4757,0.01
+classification,XGBoost,PCA,,,,,,,0.25,0.5826,0.0023,0.7407,0.0011,0.4621,0.0046
+classification,XGBoost,LDA,,,,,,,0.28,0.5566,0.0035,0.7231,0.004,0.3821,0.0067
