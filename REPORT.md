@@ -239,7 +239,83 @@ Interpretation:
 
 ## 9. Task C: Clustering
 
-TODO
+
+`outputs/clustering/` (`search.csv`, `comparison.csv`, `floor_check.csv`, `k2_vs_k3.csv`,
+`*_profiles.csv`; figures `*_search.png`, `*_pca2d.png`, `agglomerative_dendrogram.png`).
+
+**Variables and why.** LeadTime (how far ahead people plan), TotalNights and TotalGuests (shape of
+the trip), ADR (price level agreed at booking), IsRepeatedGuest and PreviousCancellations (history
+before this booking), MarketSegment, CustomerType and Meal (how and what was sold). Not used: any
+outcome or post-booking column (Section 11), Agent and Company codes (a distance between two ID
+codes means nothing), Country, and arrival dates (they describe the calendar, not the customer).
+**IsCanceled and ReservationStatus are not used to build, choose or describe the clusters.**
+
+**Data.** Training rows only, identical rows on these columns kept once: 36,517 rows. K-Means and
+GMM use all 36,517 rows. Agglomerative uses a random sample of 5,000 rows (random_state 42) because
+it needs memory for every pair of rows; the dendrogram uses the same sample. The silhouette on the
+full data is computed on a 10,000-row sample.
+
+**Rule for k** (no labels): try k = 2…10 (and covariance type / linkage); take the highest
+silhouette among settings whose **smallest cluster holds at least 2%** of the rows; a tie goes to the
+lower Davies-Bouldin. Without the floor, average and complete linkage would "win" with a silhouette
+of 0.79 by cutting off a tiny group (smallest cluster 0.0014, `search.csv`).
+
+| Algorithm | Config | k | Silhouette ↑ | Davies-Bouldin ↓ | Smallest cluster | Rows |
+|---|---|---:|---:|---:|---:|---:|
+| K-Means | baseline (defaults, k = 8) | 8 | 0.1968 | 1.3909 | 0.0138 | 36,517 |
+| K-Means | **optimized** (k = 2) | 2 | **0.2674** | 1.8943 | 0.2988 | 36,517 |
+| GMM | baseline (8 components, full)¹ | 8 | 0.0959 | 2.7306 | 0.0102 | 36,517 |
+| GMM | **optimized** (full, k = 2) | 2 | **0.4430** | 2.0744 | 0.0768 | 36,517 |
+| Agglomerative | baseline (defaults: ward, k = 2) | 2 | 0.6135 | 1.3840 | 0.0306 | 5,000 |
+| Agglomerative | **optimized** (ward, k = 2) | 2 | 0.6135 | 1.3840 | 0.0306 | 5,000 |
+
+¹ scikit-learn's default GMM has 1 component, which is not a clustering, so the baseline uses 8
+components like K-Means. The optimized Agglomerative model is the same as its default: the search
+confirmed the default, it did not improve it. GMM BIC is in `search.csv` but keeps falling as k
+grows (for full covariance from -3,202,389.1 at k = 2 to -5,227,874.3 at k = 10), so it is not used
+to choose k.
+
+**Choice of k.** For k ≥ 3 the silhouette stays low (`search.csv`): K-Means 0.1704-0.2583,
+GMM 0.0781-0.3107, Ward 0.1613-0.2358. The data form overlapping groups rather than sharp clusters.
+
+**Sensitivity to the size floor** (`floor_check.csv`):
+
+| Algorithm | Floor 1% | Floor 2% (used) | Floor 5% |
+|---|---|---|---|
+| K-Means | k = 2 | k = 2 | k = 2 |
+| GMM | k = 2 (full) | k = 2 (full) | k = 2 (full) |
+| Agglomerative | k = 2 (ward) | k = 2 (ward) | no setting passes |
+
+The chosen k does not depend on the exact floor.
+
+**k = 2 versus k = 3** (`k2_vs_k3.csv`, best allowed setting at each k):
+
+| Algorithm | k = 2: silhouette / DB / smallest | k = 3: silhouette / DB / smallest |
+|---|---|---|
+| K-Means | 0.2674 / 1.8943 / 0.2988 | 0.2583 / 1.4941 / 0.0229 |
+| GMM | 0.4430 / 2.0744 / 0.0768 (full) | 0.3107 / 2.1873 / 0.0200 (diag) |
+| Agglomerative | 0.6135 / 1.3840 / 0.0306 (ward) | 0.2249 / 1.8339 / 0.0306 (ward) |
+
+For GMM and Ward, k = 2 is better on both measures. For K-Means the two measures disagree:
+silhouette prefers k = 2, Davies-Bouldin prefers k = 3. We keep k = 2 because the rule (silhouette
+first) was fixed before the search; k = 3 is a reasonable alternative that adds a small group.
+
+**Interpretation** (cluster means of the original values, `*_profiles.csv`):
+
+| Algorithm | Cluster | Share | Profile | Name |
+|---|---|---:|---|---|
+| K-Means | 0 | 0.701 | lead time 102.25 days, 3.82 nights, 2.27 guests, ADR 119.64 | Planned leisure stays |
+| K-Means | 1 | 0.299 | lead time 23.87 days, 1.94 nights, 1.58 guests, ADR 100.42 | Short-notice short trips |
+| GMM | 0 | 0.923 | new guests, mostly Online TA, ADR 117.12 | Mainstream new guests |
+| GMM | 1 | 0.077 | IsRepeatedGuest 0.33, 0.49 previous cancellations, mostly Corporate, ADR 75.22 | Returning / corporate guests |
+| Ward | 0 | 0.969 | ADR 117.14, almost no history | Mainstream |
+| Ward | 1 | 0.031 | ADR 48.32, 0.92 previous cancellations, IsRepeatedGuest 0.35, mostly Corporate | Low-rate guests with history |
+
+K-Means gives the most useful business split: planning horizon, stay length and party size move
+together. GMM and Ward instead isolate a small group of returning guests with a booking history.
+The optimized K-Means pipeline is saved as `models/cluster_kmeans.joblib`.
+
+
 
 ## 10. Final model selection, test-set evaluation and time-based check
 
@@ -247,7 +323,22 @@ TODO
 
 ### 10.1 Time-based check (inside the training data)
 
-TODO
+`python step7_time_check.py` → `outputs/time_check/time_check.csv`. The training rows were sorted by
+booking date (arrival date minus lead time). The chosen models (same settings) were fitted on the
+earliest 80% and scored on the latest 20%. All rows of a duplicate group stay on the same side.
+
+| Task | Fit rows (booking dates) | Validation rows (booking dates) | Time-based score | CV score |
+|---|---|---|---|---|
+| Regression | 31,224 (2014-10-17 to 2017-08-08) | 7,889 (2017-02-03 to 2017-08-30) | RMSE 29.6046, MAE 21.8486, R² 0.5792 | RMSE 16.409, MAE 10.1297, R² 0.8315 |
+| Classification | 31,820 (2014-10-17 to 2017-08-08) | 8,007 (2017-02-03 to 2017-08-30) | PR-AUC 0.4789, ROC-AUC 0.7099, F1 0.5566 at 0.3 | PR-AUC 0.6289, ROC-AUC 0.7742, out-of-fold F1 0.6049 |
+
+3 fit rows (per task) have a booking date inside the validation period: an identical row of their
+group was booked earlier, so the whole group sits on the early side.
+
+The random grouped CV is **optimistic for future bookings**, for both tasks. Prices rise from year
+to year and the models have no year input, so they cannot follow the rise; cancellation behaviour
+also changes over time. Read the main results as estimates for bookings from the same period.
+
 
 ## 11. Leakage audit
 
