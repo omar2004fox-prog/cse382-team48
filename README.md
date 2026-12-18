@@ -10,7 +10,11 @@ This project uses machine learning (computer programs that learn from examples) 
 
 | Name | Student ID | GitHub account | Role |
 |---|---|---|---|
-| TODO | TODO | TODO | TODO |
+| Omar Khaled | 23P0176 | `omar2004fox-prog` | Classification, hyperparameter tuning, OOF decision threshold & leakage audit |
+| Abdallah Tamer | 23P0092 | `abdallahtamer1-blip` | Data cleaning, feature engineering, preprocessing pipelines, grouped split/CV & PCA/LDA |
+| Karim Magdy | 23P0068 | `karimmagdykimo-99` | Exploratory data analysis (EDA) & ADR regression models and tuning |
+| Ahmed Ahmed Reda | 23P0151 | `shorbagy22` | Unsupervised clustering (K-Means, GMM, Agglomerative) & time-based robustness check |
+| Mohaned Ahmed | 23P0093 | `mohanedtyseer05-glitch` | Project skeleton, final test evaluation, CLI, command runner, Streamlit app & pytest suite |
 
 ## What you need
 
