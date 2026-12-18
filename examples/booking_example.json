@@ -1,0 +1,23 @@
+{
+  "LeadTime": 60,
+  "ArrivalDateMonth": "July",
+  "ArrivalDateWeekNumber": 28,
+  "ArrivalDateDayOfMonth": 10,
+  "StaysInWeekendNights": 1,
+  "StaysInWeekNights": 2,
+  "Adults": 2,
+  "Children": 0,
+  "Babies": 0,
+  "Meal": "BB",
+  "MarketSegment": "Online TA",
+  "DistributionChannel": "TA/TO",
+  "IsRepeatedGuest": 0,
+  "PreviousCancellations": 0,
+  "PreviousBookingsNotCanceled": 0,
+  "ReservedRoomType": "A",
+  "DepositType": "No Deposit",
+  "Agent": "9",
+  "Company": null,
+  "DaysInWaitingList": 0,
+  "CustomerType": "Transient"
+}
