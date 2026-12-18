@@ -1,0 +1,3 @@
+task,fit_rows,fit_booking_dates,fit_rows_dated_in_validation_period,validation_rows,validation_booking_dates,time_rmse,time_mae,time_r2,cv_rmse,cv_mae,cv_r2,time_pr_auc,time_roc_auc,time_f1_at_threshold,threshold,cv_pr_auc,cv_roc_auc,oof_f1_at_threshold
+regression,31224,2014-10-17 to 2017-08-08,3,7889,2017-02-03 to 2017-08-30,29.6046,21.8486,0.5792,16.409,10.1297,0.8315,,,,,,,
+classification,31820,2014-10-17 to 2017-08-08,3,8007,2017-02-03 to 2017-08-30,,,,,,,0.4789,0.7099,0.5566,0.3,0.6289,0.7742,0.6049
