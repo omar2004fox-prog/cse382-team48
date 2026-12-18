@@ -34,7 +34,14 @@
 
 ## 1. Problem and prediction point
 
-TODO
+| Task | Target | Prediction point | Use |
+|---|---|---|---|
+| A. Regression | `ADR` (EUR per night) | time of booking | price a new booking from its known details |
+| B. Classification | `IsCanceled` | time of booking | flag bookings that are likely to be canceled |
+| C. Clustering | none | time of booking | describe booking segments without any outcome |
+
+A column may be an input **only if its value is known and fixed when the booking is made**.
+Section 11 applies this rule to every column.
 
 ## 2. Data understanding
 
@@ -128,7 +135,38 @@ same row, so the same code computes them for a new booking in the CLI and the ap
 
 ## 5. Experimental protocol and hyperparameter tuning
 
-TODO
+| Item | Setting (`config.yaml`, step scripts) |
+|---|---|
+| Seed | random_state 42 for the split, samples and every model |
+| Validation | 3-fold grouped CV (`GroupKFold`) on the training rows only; the same folds for every model, baseline and tuned |
+| Search | `GridSearchCV`, small grids (8 combinations; 5 for Ridge) |
+| Selection metric | regression: RMSE; classification: PR-AUC (average precision), because only about 31% of bookings are canceled |
+| Also recorded | MAE, MSE, R² / accuracy, precision, recall, F1, ROC-AUC; fit time per fold; total search time |
+| Test set | not read by steps 2-7; scored once in step 8 |
+
+**Search spaces** (functions `tuning_grids` in step 3 and step 4; every candidate is saved in
+`outputs/<task>/tuning_<model>.csv`):
+
+| Model | Grid |
+|---|---|
+| Regression: Linear → Ridge | alpha ∈ {0.01, 0.1, 1, 10, 100} (Linear Regression has no hyperparameters, so Ridge is its tuned version) |
+| Regression: Random Forest (200 trees) | max_depth ∈ {20, None} × min_samples_leaf ∈ {2, 5} × max_features ∈ {0.3, 0.5} |
+| Regression: XGBoost | n_estimators ∈ {300, 600} × learning_rate ∈ {0.05, 0.1} × max_depth ∈ {6, 8} |
+| Classification: Logistic Regression | C ∈ {0.01, 0.1, 1, 10} × class_weight ∈ {None, balanced} |
+| Classification: Random Forest (200 trees) | max_depth ∈ {10, 20} × min_samples_leaf ∈ {2, 5} × class_weight ∈ {None, balanced} |
+| Classification: XGBoost (300 trees) | learning_rate ∈ {0.05, 0.1} × max_depth ∈ {6, 8} × scale_pos_weight ∈ {1, 2} |
+| Clustering | k = 2…10; GMM covariance ∈ {full, diag}; Agglomerative linkage ∈ {ward, average, complete} |
+
+**Best configurations** (`best_params` and `search_seconds` columns of the two `comparison.csv` files):
+
+| Model | Best parameters | Search time |
+|---|---|---:|
+| Reg. Ridge | alpha = 0.01 | 3.2 s |
+| Reg. Random Forest | max_depth None, max_features 0.5, min_samples_leaf 2 | 18.2 s |
+| Reg. XGBoost | learning_rate 0.1, max_depth 8, n_estimators 600 | 17.7 s |
+| Clf. Logistic Regression | C = 10, class_weight balanced | 9.6 s |
+| Clf. Random Forest | class_weight None, max_depth 20, min_samples_leaf 2 | 18.8 s |
+| Clf. XGBoost | learning_rate 0.05, max_depth 8, scale_pos_weight 1 | 13.5 s |
 
 ## 6. Task A: Regression (ADR)
 
@@ -319,7 +357,33 @@ The optimized K-Means pipeline is saved as `models/cluster_kmeans.joblib`.
 
 ## 10. Final model selection, test-set evaluation and time-based check
 
-TODO
+**Rule, fixed before testing:** regression, the configuration with the lowest mean CV RMSE;
+classification, the highest mean CV PR-AUC. Baseline and tuned versions of all three models compete.
+The choice and the threshold are made in steps 3-4 from training data only
+(`outputs/regression/selected_model.json`, `outputs/classification/selected_model.json`).
+
+| Task | Deployed model | CV score (train) |
+|---|---|---|
+| Regression | **XGBoost (tuned)** | RMSE 16.409 (MAE 10.1297, R² 0.8315) |
+| Classification | **XGBoost (tuned)**, threshold 0.3 | PR-AUC 0.6289 (ROC-AUC 0.7742) |
+
+**Test set, scored once** (`python step8_final_test.py`; `outputs/final/test_regression.csv`,
+`test_classification.csv`; figures `test_predicted_vs_actual.png`, `test_confusion_matrix.png`):
+
+| Regression | Test rows | MAE | RMSE | MSE | R² | CV RMSE |
+|---|---:|---:|---:|---:|---:|---:|
+| XGBoost (tuned) | 9,710 | 9.8612 | **16.5386** | 273.5238 | 0.8259 | 16.409 |
+
+| Classification | Threshold | PR-AUC | ROC-AUC | Accuracy | Precision | Recall | F1 | TN / FP / FN / TP |
+|---|---:|---:|---:|---:|---:|---:|---:|---|
+| XGBoost (tuned), deployed | 0.3 | 0.6433 | 0.7816 | 0.6850 | 0.4985 | **0.7824** | **0.6089** | 4,356 / 2,445 / 676 / 2,430 |
+| XGBoost (tuned), for comparison | 0.5 | 0.6433 | 0.7816 | 0.7448 | 0.6698 | 0.3670 | 0.4742 | 6,239 / 562 / 1,966 / 1,140 |
+
+- The test scores are close to the CV estimates (RMSE 16.5386 test against 16.409 CV; PR-AUC 0.6433
+  test against 0.6289 CV; F1 at 0.3: 0.6089 test against 0.6049 out-of-fold). There is no sign that
+  the choices were overfitted to the CV folds.
+- At threshold 0.3 the model finds 0.7824 of the cancellations, with precision 0.4985. At 0.5 it
+  would find only 0.3670 of them.
 
 ### 10.1 Time-based check (inside the training data)
 
@@ -392,20 +456,114 @@ pipelines.
 
 ## 12. Application and saved pipelines
 
-TODO
+**Saved artifacts** (`models/`, made by the steps, not in the ZIP): `regression_model.joblib`
+(XGBoost pipeline), `classification_model.joblib` (XGBoost pipeline), `allowed_values.json` (values
+seen in training), `cluster_kmeans.joblib`, `logistic_pca.joblib`, `logistic_lda.joblib`. Each
+model file is a full `Pipeline`: raw booking columns in, prediction out. Step 3 and step 4 create the
+two models from training data, so the CLI and the app work before step 8.
+
+**CLI** (`predict.py`): reads `examples/booking_example.json` (or `--input`), accepts changes with
+`--set Column=Value`, validates, then prints the ADR, the cancellation probability, the decision with
+the threshold, and the time per prediction in ms. If a model file is missing it prints
+"Model not found. Run step3_regression.py and step4_classification.py first."
+
+**Command runner** (`main.py`): one entry point that runs a step by name, without changing any
+step file. A dictionary maps each command to its script (`prepare` → step 1, `analyze`, `regression`,
+`classification`, `cluster`, `pca-lda`, `time-check`, `evaluate` → step 8, `all` → `run_all.py`,
+`predict` → `predict.py` with the same options, `app` → `streamlit run app.py`). The script runs with
+`subprocess.run` and the same Python (`sys.executable`), and its exit code is passed on, so
+`python main.py predict --set Meal=XYZ` exits with code 1 like `predict.py`. No command or an unknown
+command prints the list and exits with code 1.
+
+**Input validation** (`validate_input(row)` in `predict.py`, used by the CLI and the app):
+- Fixed columns (ArrivalDateMonth, Meal, MarketSegment, DistributionChannel, ReservedRoomType,
+  DepositType, CustomerType): a value not seen in training is an **error** listing the allowed
+  values, e.g. "Meal 'XYZ' is not allowed. Allowed values: BB, FB, HB, SC."
+- Open columns (Agent, Company): an unseen value is only a **warning**; the encoder treats it as rare.
+- Impossible numbers are errors: missing required values, text instead of numbers, decimals,
+  negative values, week outside 1-53, day outside 1-31, Adults = 0 with no children, 0 nights.
+- Missing Children is a warning (the pipeline fills it with the training median).
+- The CLI exits with code 1 on any error; the app shows the errors and no prediction.
+
+**Streamlit app** (`streamlit run app.py`):
+
+| Brief §13 requirement | Where |
+|---|---|
+| View dataset information and analysis results | page "Data and EDA" |
+| Train models or load trained artifacts | the app loads the saved artifacts; training is done by the step scripts |
+| View model comparison | pages "Regression (ADR) results" and "Classification (IsCanceled) results" |
+| Run or inspect tuning results | same pages: best parameters and every grid candidate (`tuning_*.csv`) |
+| ADR and IsCanceled prediction | page "Predict" (live) |
+| Run or view clustering | page "Clustering" |
+| Selected model and its evaluation | "Predict" page (models in use and rule) and page "Final test and time check" |
+
+**Real-time prediction.** The Predict page has no form and no button: every change of an input
+reruns the script and both predictions update at once. The models are loaded **once** with
+`st.cache_resource` and never retrained. The page shows the ADR, the cancellation probability, the
+decision and threshold, the prediction time of each model in ms and the one-time load time. The app
+never writes files (checked with Streamlit `AppTest`, see `REQUIREMENTS_CHECKLIST.md`).
 
 ## 13. Changes in this version
 
-TODO
+| Change | Why |
+|---|---|
+| Code rebuilt as eight step scripts + `helpers.py`, no classes | easier to read, run and explain |
+| One grouped train/test split for all tasks | possible because both supervised models use the same inputs |
+| Classifier without ADR from the start | training and prediction use the same columns |
+| `GroupKFold` for both tasks | simpler than a stratified grouped split; folds are identical in every step |
+| `GridSearchCV` with small grids instead of `RandomizedSearchCV` | a fixed grid is easier to explain and reproduce; every step runs in about a minute |
+| Threshold chosen in step 4 and written to `config.yaml` | used by the CLI and the app; the test set is not involved |
+| Clustering floor check (1%, 2%, 5%) and k = 2 vs k = 3 table built in | show that the choice of k is stable |
+| Time-based check as a regular step | shows how the models would do on later bookings |
+| The special-request ablation of the earlier version was not rebuilt | the column stays excluded for the reason in Section 11.2 |
+
+All decisions are listed with their reasons in `DECISIONS.md`.
 
 ## 14. Reproducibility
 
-TODO
+From the `new_version` folder:
+
+```
+python -m venv .venv
+.venv\Scripts\activate                 (macOS/Linux: source .venv/bin/activate)
+pip install -r requirements.txt        (pinned versions; Python 3.13)
+python run_all.py                      (steps 1-8; H2.csv is downloaded if missing)
+python -m pytest tests -q
+python predict.py
+streamlit run app.py
+```
+
+The same steps can be run by name with `main.py`, for example `python main.py all`,
+`python main.py predict` and `python main.py app` (README, "Run one step by name").
+
+Every random step uses random_state 42, the CV folds are fixed (`GroupKFold`), and all settings
+are in `config.yaml`. Rounded results are identical between runs; the only exception seen is
+that Random Forest, which uses all CPU cores, can change a threshold-based score in the 4th
+decimal (`DECISIONS.md`, D39). A fresh copy without data outputs or models was rebuilt by following the
+README (`REQUIREMENTS_CHECKLIST.md`, audit).
 
 ## 15. Team contributions
 
-TODO
+TODO: to be completed by the team (one row per member: name, student ID, GitHub account, role,
+parts owned, main files and commits).
+
+| Member | GitHub | Role | Contribution (files / commits) |
+|---|---|---|---|
+| TODO | TODO | TODO | TODO |
 
 ## 16. Limitations
 
-TODO
+1. **No booking ID.** Removing duplicates may also remove real, identical bookings. All rates and
+   probabilities describe the de-duplicated data (cancel rate 0.3136, against 0.4173 in the raw file).
+2. **Timing of some columns is uncertain.** The source paper does not say when every field is
+   recorded. Special requests, Country and parking were excluded on the safe side. ADR is used for
+   clustering; its stored value may include later price changes.
+3. **One random split, not a time split.** The time-based check (Section 10.1) shows that scores on
+   later bookings are lower (ADR RMSE 29.6046 against 16.409 in CV).
+4. **Threshold.** 0.3 maximises out-of-fold F1; real costs of an empty room versus an overbooking
+   are not in the data.
+5. **Small search.** 8 combinations per model and 3 folds; better settings may exist.
+6. **Weak cluster structure.** K-Means silhouette 0.2674: the segments are useful descriptions,
+   not sharp natural groups. Agglomerative results come from a 5,000-row sample.
+7. **DepositType "Non Refund"** (cancel rate 0.9981) is a legal booking-time input but a quirk of
+   the dataset; the classifier relies on it.
