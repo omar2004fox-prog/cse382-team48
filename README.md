@@ -3,7 +3,7 @@
 This project uses machine learning (computer programs that learn from examples) on hotel bookings. It predicts the price per night (ADR), predicts whether a booking will be canceled, and finds groups of similar bookings.
 
 - GitHub repository: https://github.com/omar2004fox-prog/cse382-team49
-- Submitted commit SHA: TODO
+- Submitted commit SHA: 94e5e33deffe1004473726496fa84bd7668d7150
 - Data: only `H2.csv` (the City Hotel file) is used. It comes from https://raw.githubusercontent.com/afaq-ahmad/Hotel-booking-demand-Case-Study/master/H2.csv and is downloaded into `data/raw/` for you.
 
 ## Team

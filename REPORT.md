@@ -9,7 +9,7 @@
 | **Tasks Covered** | ADR Regression + IsCanceled Classification + Unsupervised Clustering + PCA/LDA |
 | **Application** | Command-line interface (`predict.py`, `main.py`) and Streamlit web app (`app.py`) |
 | **GitHub Repository** | https://github.com/omar2004fox-prog/cse382-team49 |
-| **Submitted Commit SHA** | TODO |
+| **Submitted Commit SHA** | 94e5e33deffe1004473726496fa84bd7668d7150 |
 
 ---
 
